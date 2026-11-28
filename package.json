@@ -1,0 +1,33 @@
+{
+  "name": "erp-bildeler",
+  "version": "2.5.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1112.0",
+    "@aws-sdk/client-ses": "^3.1112.0",
+    "@aws-sdk/lib-dynamodb": "^3.1112.0",
+    "@hello-pangea/dnd": "^18.0.1",
+    "@react-google-maps/api": "^2.20.8",
+    "axios": "^1.13.2",
+    "chart.js": "^4.5.1",
+    "js-cookie": "^3.0.5",
+    "lucide-react": "^0.562.0",
+    "moment": "^2.30.1",
+    "next": "16.0.10",
+    "react": "19.2.1",
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "19.2.1",
+    "react-is": "^19.2.3",
+    "recharts": "^3.6.0",
+    "use-places-autocomplete": "^4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "tailwindcss": "^4"
+  }
+}

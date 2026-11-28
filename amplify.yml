@@ -1,0 +1,31 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        # Amplify only exposes console environment variables at build time.
+        # The Next.js server runtime (API routes: calendar, geocode, mail,
+        # locktec, panteretur) reads process.env when a request comes in, so copy the
+        # server-side variables into .env.production, which Next bundles with the build.
+        - env | grep -e '^CALENDAR_' -e '^MS_' -e '^GOOGLE_' -e '^SES_' -e '^GEOCODE_' -e '^ERP_AWS_' -e '^LOCKTEC_' -e '^PANTERETUR_' -e '^NEXT_PUBLIC_' >> .env.production || true
+        - npm run build
+    postBuild:
+      commands:
+        # Deploy marker on the Grafana dashboards (grafana.bildeler.no), production branch only.
+        # Needs GRAFANA_ANNOTATE_TOKEN in the Amplify environment; never fails the build.
+        - |
+          if [ -n "$GRAFANA_ANNOTATE_TOKEN" ] && [ "$AWS_BRANCH" = "main" ]; then
+            curl -s -m 10 -o /dev/null -w "Grafana deploy marker: HTTP %{http_code}\n" -X POST https://grafana.bildeler.no/api/annotations \
+              -H "Authorization: Bearer $GRAFANA_ANNOTATE_TOKEN" -H "Content-Type: application/json" \
+              -d "{\"tags\":[\"deploy\",\"erp.bildeler.no\"],\"text\":\"Deploy erp.bildeler.no ($AWS_BRANCH) ${AWS_COMMIT_ID:0:7} – Amplify job $AWS_JOB_ID\"}" || true
+          fi
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
